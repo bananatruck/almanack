@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Almanack is a living record of everything you watch, read, play, and love.">
+    <meta name="theme-color" content="#f4efe6">
+    <title>Almanack — Your media, remembered</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Almanack home">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>Almanack</span>
+      </a>
+      <nav aria-label="Primary navigation">
+        <a href="#why">Why Almanack</a>
+        <a href="#library">Your library</a>
+        <a href="#principles">Principles</a>
+      </nav>
+      <a class="header-link" href="https://github.com/bananatruck/almanack">GitHub <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="eyebrow">Your taste, across every format</p>
+          <h1>Everything you love.<br><em>One living record.</em></h1>
+          <p class="lede">Almanack brings movies, books, games, anime, music, and more into one thoughtful media identity—built from your ratings, reviews, logs, and lists.</p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="https://github.com/bananatruck/almanack">Explore the project <span aria-hidden="true">↗</span></a>
+            <a class="button button-quiet" href="#library">See how it works <span aria-hidden="true">↓</span></a>
+          </div>
+          <ul class="category-list" aria-label="Supported media categories">
+            <li>Movies</li><li>TV</li><li>Books</li><li>Games</li><li>Manga</li><li>Comics</li><li>Anime</li><li>Animation</li><li>Music</li>
+          </ul>
+        </div>
+
+        <div class="library-window" aria-label="Almanack profile preview">
+          <div class="window-bar"><span></span><span></span><span></span><small>almanack / today</small></div>
+          <div class="profile-row">
+            <div class="avatar">K</div>
+            <div><strong>Your media year</strong><small>128 entries · 34 reviews</small></div>
+            <div class="score">4.2<small>avg</small></div>
+          </div>
+          <div class="shelf">
+            <article class="media-card coral"><span>FILM</span><strong>After Yang</strong><small>★★★★★</small></article>
+            <article class="media-card plum"><span>BOOK</span><strong>Kindred</strong><small>★★★★½</small></article>
+            <article class="media-card sage"><span>GAME</span><strong>Outer Wilds</strong><small>★★★★★</small></article>
+          </div>
+          <div class="log-row"><span class="log-icon">✓</span><p><strong>Logged a favorite</strong><br><small>“Still thinking about the ending.”</small></p><time>Today</time></div>
+          <div class="taste-grid"><span style="--size:72%">Film</span><span style="--size:58%">Books</span><span style="--size:83%">Games</span></div>
+        </div>
+      </section>
+
+      <section class="statement" id="why">
+        <p class="eyebrow">More than a checklist</p>
+        <h2>A home for the opinions, memories, and stories behind what you consume.</h2>
+        <p>Quick ratings when you want simplicity. Rich logs when something deserves more. Thoughtful social features without turning your taste into noise.</p>
+      </section>
+
+      <section class="feature-grid" id="library" aria-label="Almanack features">
+        <article class="feature feature-wide">
+          <div class="feature-copy"><span>01</span><h3>One library, nine worlds</h3><p>Search and organize media across movies, television, books, games, manga, comics, anime, animation, and music.</p></div>
+          <div class="orbit" aria-hidden="true"><i>film</i><i>play</i><i>read</i><i>listen</i><b>A</b></div>
+        </article>
+        <article class="feature">
+          <div class="feature-copy"><span>02</span><h3>Log lightly. Remember deeply.</h3><p>Rate in seconds, then add progress, favorite moments, standout chapters, reviews, or private notes when you feel like it.</p></div>
+          <div class="rating-demo" aria-hidden="true"><strong>4.5</strong><span>★★★★★</span><small>finished · May 24</small></div>
+        </article>
+        <article class="feature feature-accent">
+          <div class="feature-copy"><span>03</span><h3>Lists are part of your identity.</h3><p>Build ranked lists, themed collections, and future plans worth sharing—not feeds designed to keep you scrolling.</p></div>
+          <ol class="mini-list"><li><b>01</b> Stories that changed me</li><li><b>02</b> Perfect rainy-day albums</li><li><b>03</b> Worlds worth revisiting</li></ol>
+        </article>
+      </section>
+
+      <section class="principles" id="principles">
+        <p class="eyebrow">Designed with restraint</p>
+        <div><h2>Simple by default.<br>Deeper by choice.</h2><p>Almanack is being built as a modern, self-hostable platform with a server-first Next.js architecture and provider adapters that normalize media data without exposing API keys in the browser.</p></div>
+      </section>
+
+      <section class="cta">
+        <p class="eyebrow">Open source · In active development</p>
+        <h2>Make a place for everything that moved you.</h2>
+        <a class="button button-light" href="https://github.com/bananatruck/almanack">View Almanack on GitHub <span aria-hidden="true">↗</span></a>
+      </section>
+    </main>
+
+    <footer><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">A</span><span>Almanack</span></a><p>A modern media identity platform.</p><a href="https://github.com/bananatruck/almanack">Source code ↗</a></footer>
+  </body>
+</html>
