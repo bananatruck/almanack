@@ -225,7 +225,15 @@ for (const page of pages) {
 chrome.kill();
 server.close();
 await new Promise((gone) => chrome.once('exit', gone));
-rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+for (let left = 50; ; left--) {
+  try {
+    rmSync(profile, { recursive: true, force: true });
+    break;
+  } catch (error) {
+    if (!left) throw error;
+    await new Promise((wait) => setTimeout(wait, 100));
+  }
+}
 
 if (failures.length) {
   console.error([...new Set(failures)].map((f) => `✗ ${f}`).join('\n'));
