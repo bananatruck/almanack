@@ -1,5 +1,7 @@
 # Almanack — Project Plan
 
+> This is the original plan, kept as written. It covers far more than exists. The README says what is built.
+
 > A modern media identity platform for people whose taste spans many different formats.
 
 ---

@@ -1,91 +1,85 @@
 # almanack
 
-A social logging app for everything you watch, read and play. Film, television,
-anime, manga and books live in one catalogue, and each entry can be logged,
-rated, reviewed, collected into lists, and followed by other people.
+Log books, films, shows, anime and manga on one shelf. Rate and review them, keep lists, and follow other people. You run it on your own server.
 
-Landing page: <https://bananatruck.github.io/almanack/>
+[Website](https://bananatruck.github.io/almanack/)
 
-> **Status:** in development. The landing page is deployed; the application
-> itself is not hosted anywhere yet, so running it means running it locally
-> against your own Postgres database.
+![A profile: a shelf of coloured spines with scores, one review and one list](site/shots/profile.png)
 
-## One search, three catalogues
+The picture is the running app with test data. There is no public server.
 
-Media metadata comes from three upstream sources that sit behind a single
-interface, so the rest of the app never talks to a specific API:
+## What works
 
-| Provider | Covers |
-| --- | --- |
-| [TMDB](https://www.themoviedb.org) | Film and television |
-| [AniList](https://anilist.co) | Anime and manga |
-| [Open Library](https://openlibrary.org) | Books |
+- **Search** across [TMDB](https://www.themoviedb.org) (films, shows), [AniList](https://anilist.co) (anime, manga) and [Open Library](https://openlibrary.org) (books). A source that is down is left out.
+- **Log** with a status, dates and how far you got.
+- **Rate** 1 to 5 and mark favourites.
+- **Review** once per item, for everyone, your followers or only you, with a spoiler cover.
+- **Lists** that can mix types, be numbered, and be private.
+- **Follow** people. Home shows what they and you did lately.
+- **Private profile**, which hides everything from everyone else.
+- **Your data**: download it as JSON, or delete the account and everything in it.
 
-Each one implements the contract in `src/lib/providers/types.ts` and registers
-itself in `src/lib/providers/index.ts`. Adding a fourth source — games, podcasts,
-board games — means writing one provider and touching nothing else.
+## What does not
 
-## Stack
+- Games, comics and music. The database has types for them, but no source is connected.
+- Import from other sites.
+- Email. There is no password reset and addresses are not verified.
+- Comments, likes and notifications.
 
-- **Next.js** App Router, with route groups splitting the authenticated shell
-  from the public one
-- **better-auth** for email and password sessions, with optional Google OAuth
-  that turns itself on only when the credentials are present
-- **Drizzle ORM** against **Postgres**
-- **Zod** for validation, **Tailwind CSS** and **lucide-react** for the interface
+## Run it
 
-## Data model
-
-`src/lib/db/schema.ts` is the whole design in one file:
-
-- **Catalogue** — `mediaItems`, deduplicated per provider and external id
-- **Personal** — `logs` with a status enum, plus `ratings` and `reviews`
-- **Social** — `follows`, `reviewLikes`, `reviewComments`, and an
-  `activityEvents` feed
-- **Curation** — `lists` and `listItems`
-- **Auth** — `users`, `sessions`, `accounts`, `verifications`
-
-Reviews carry a visibility enum, and users carry an `isPublic` flag, so the
-social surface is opt-out rather than all-or-nothing.
-
-## Running it locally
-
-You need Node, pnpm, and a Postgres database.
+You need Node 22 or newer, pnpm 10, and Docker or your own Postgres.
 
 ```bash
+git clone https://github.com/bananatruck/almanack
+cd almanack
 pnpm install
-cp .env.example .env.local   # then fill in DATABASE_URL and TMDB_API_KEY
-pnpm drizzle-kit push        # create the tables
-pnpm dev
+docker compose up -d         # Postgres on port 5432
+cp .env.example .env.local   # then fill in BETTER_AUTH_SECRET
+pnpm db:migrate
+pnpm build
+pnpm start                   # http://localhost:3000
 ```
-
-A `docker-compose.yml` is included if you would rather not install Postgres
-directly.
-
-### Environment
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | Postgres connection string |
-| `BETTER_AUTH_SECRET` | yes | Signs session cookies |
-| `BETTER_AUTH_URL` | yes | Base URL of the app |
-| `TMDB_API_KEY` | for film and TV | TMDB read access token |
-| `GOOGLE_CLIENT_ID` | no | Enables Google sign-in when set with the secret |
-| `GOOGLE_CLIENT_SECRET` | no | Paired with the client id |
+| `DATABASE_URL` | yes | Postgres connection string. The example matches `docker-compose.yml` |
+| `BETTER_AUTH_SECRET` | yes | Signs session cookies. `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | yes | The address people open |
+| `TMDB_API_KEY` | for films and shows | TMDB read access token |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Shows a Google button when both are set. Not tested yet |
 
-AniList and Open Library need no key, so search still works for anime, manga and
-books without a TMDB token.
+To host it you need somewhere that runs Node and a Postgres database, such as Vercel with Neon. Set the same variables and run `pnpm db:migrate` against that database once.
 
-## Scripts
+## How it is built
+
+Next.js 16, React 19, Drizzle on Postgres, better-auth and Tailwind 4.
+
+```
+src/lib/library.ts     every read and write, and the rules on who can see what
+src/lib/actions.ts     server actions: check the session and input, then call library
+src/lib/providers/     one file per media source, behind one interface
+src/lib/db/            schema and migrations
+src/app/               pages
+site/                  the landing page
+```
+
+To add a source, write a provider that fits `src/lib/providers/types.ts`, then register its type in `src/lib/providers/index.ts` and in `SEARCHABLE_TYPES`.
 
 | Script | Purpose |
 | --- | --- |
-| `pnpm dev` | Next.js dev server |
-| `pnpm build` | Production build |
-| `pnpm start` | Serve a production build |
-| `pnpm lint` | ESLint |
-| `pnpm type-check` | `tsc --noEmit` |
+| `pnpm dev` | Development server |
+| `pnpm test` | Tests. They run the real SQL in an in-process Postgres |
+| `pnpm lint`, `pnpm type-check` | ESLint and TypeScript |
+| `pnpm db:generate` | Write a migration after changing the schema |
+| `pnpm check:site` | Open the landing page in Chrome and hold it to its privacy page |
+
+`plan.md` is the original plan and covers much more than exists.
+
+## Privacy
+
+Whoever runs a copy can read its database. The app sets one cookie, for signing in, and has no analytics. Search words go from the server to the three sources. The [privacy page](https://bananatruck.github.io/almanack/privacy.html) and `/privacy` in the app have the details.
 
 ## License
 
-MIT.
+MIT. This product uses the TMDB API but is not endorsed or certified by TMDB. The font in `site/fonts` is under the SIL Open Font License.
