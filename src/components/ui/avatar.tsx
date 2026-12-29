@@ -48,7 +48,7 @@ export default function Avatar({
     <div
       className={`
         rounded-full flex items-center justify-center
-        bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-secondary)]
+        bg-[var(--accent-primary)]
         text-white font-semibold ${text}
         border-2 border-[var(--border-primary)]
         ${className}

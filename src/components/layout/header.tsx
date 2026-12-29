@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search, Menu, X, Bell } from "lucide-react";
+import { Search, Menu, X } from "lucide-react";
 import Avatar from "@/components/ui/avatar";
 import { signOut } from "@/lib/auth-client";
 
@@ -30,7 +30,7 @@ export default function Header({
       className="
         fixed top-0 left-0 right-0 z-50
         h-[var(--header-height)] px-4 lg:px-6
-        bg-[var(--bg-primary)]/80 backdrop-blur-xl
+        bg-[var(--bg-primary)]
         border-b border-[var(--border-secondary)]
         flex items-center justify-between gap-4
       "
@@ -50,10 +50,7 @@ export default function Header({
         </button>
 
         <Link href="/home" className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[var(--radius-md)] bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-secondary)] flex items-center justify-center">
-            <span className="text-white font-bold text-sm">A</span>
-          </div>
-          <span className="text-lg font-bold text-[var(--text-primary)] hidden sm:block">
+          <span className="text-lg font-bold text-[var(--text-primary)] ">
             Almanack
           </span>
         </Link>
@@ -73,29 +70,18 @@ export default function Header({
           "
         >
           <Search size={16} />
-          <span>Search movies, shows, games, books...</span>
+          <span>Search</span>
         </Link>
       </div>
 
-      {/* Right: Notifications + User menu */}
+      {/* Right: User menu */}
       <div className="flex items-center gap-2">
-        <button
-          className="
-            p-2 rounded-[var(--radius-md)]
-            text-[var(--text-secondary)] hover:text-[var(--text-primary)]
-            hover:bg-[var(--surface-glass)] transition-colors duration-150
-            relative
-          "
-          aria-label="Notifications"
-        >
-          <Bell size={20} />
-        </button>
-
         <div className="relative">
           <button
             onClick={() => setUserMenuOpen(!userMenuOpen)}
             className="flex items-center gap-2 p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--surface-glass)] transition-colors duration-150"
             aria-label="User menu"
+            aria-expanded={userMenuOpen}
           >
             <Avatar src={avatarUrl} name={displayName} size="sm" />
           </button>

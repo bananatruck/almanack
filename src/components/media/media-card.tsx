@@ -2,7 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { MediaSearchResult } from "@/lib/providers/types";
 import Badge from "@/components/ui/badge";
-import StarRating from "@/components/ui/star-rating";
+import { typeColor } from "@/lib/links";
 
 interface MediaCardProps {
   item: MediaSearchResult;
@@ -10,7 +10,7 @@ interface MediaCardProps {
 }
 
 export default function MediaCard({ item, className = "" }: MediaCardProps) {
-  const href = `/media/${item.type}/${item.externalId}?provider=${item.provider}`;
+  const href = `/media/${item.type}/${encodeURIComponent(item.externalId)}`;
   const year = item.releaseDate?.split("-")[0];
 
   return (
@@ -36,15 +36,10 @@ export default function MediaCard({ item, className = "" }: MediaCardProps) {
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-[var(--text-muted)]">
-            <span className="text-4xl">🎬</span>
-          </div>
+          <p className="h-full p-3 pt-10 font-bold text-white" style={{ background: typeColor(item.type) }} aria-hidden="true">
+            {item.title}
+          </p>
         )}
-
-        {/* Hover overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-250 flex items-end p-3">
-          <span className="text-white text-xs font-medium">View Details →</span>
-        </div>
 
         {/* Type badge */}
         <div className="absolute top-2 left-2">
@@ -61,9 +56,9 @@ export default function MediaCard({ item, className = "" }: MediaCardProps) {
           {year && (
             <span className="text-xs text-[var(--text-tertiary)]">{year}</span>
           )}
-          {item.rating && (
-            <StarRating rating={item.rating} size="sm" />
-          )}
+          {item.rating ? (
+            <span className="text-xs text-[var(--text-tertiary)]">{item.rating.toFixed(1)} of 5</span>
+          ) : null}
         </div>
       </div>
     </Link>

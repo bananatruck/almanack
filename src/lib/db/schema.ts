@@ -6,7 +6,6 @@ import {
   boolean,
   timestamp,
   integer,
-  real,
   jsonb,
   pgEnum,
   primaryKey,
@@ -55,7 +54,6 @@ export const users = pgTable("users", {
   name: varchar("name", { length: 100 }).notNull(),
   bio: text("bio"),
   avatarUrl: text("avatar_url"),
-  bannerUrl: text("banner_url"),
   isPublic: boolean("is_public").notNull().default(true),
   emailVerified: boolean("email_verified").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -116,15 +114,12 @@ export const mediaItems = pgTable(
     posterUrl: text("poster_url"),
     backdropUrl: text("backdrop_url"),
     description: text("description"),
-    avgRating: real("avg_rating"),
-    ratingCount: integer("rating_count").notNull().default(0),
     externalIds: jsonb("external_ids").$type<Record<string, string | number>>(),
     metadata: jsonb("metadata").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (table) => [
-    index("media_items_type_rating_idx").on(table.type, table.avgRating),
     index("media_items_external_ids_idx").using("gin", table.externalIds),
   ]
 );
@@ -201,6 +196,7 @@ export const reviews = pgTable(
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex("reviews_user_media_idx").on(table.userId, table.mediaItemId),
     index("reviews_media_created_idx").on(
       table.mediaItemId,
       table.createdAt
@@ -208,38 +204,6 @@ export const reviews = pgTable(
     index("reviews_user_created_idx").on(table.userId, table.createdAt),
   ]
 );
-
-// ===== REVIEW LIKES =====
-
-export const reviewLikes = pgTable(
-  "review_likes",
-  {
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    reviewId: uuid("review_id")
-      .notNull()
-      .references(() => reviews.id, { onDelete: "cascade" }),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.userId, table.reviewId] }),
-  ]
-);
-
-// ===== REVIEW COMMENTS =====
-
-export const reviewComments = pgTable("review_comments", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: uuid("user_id")
-    .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
-  reviewId: uuid("review_id")
-    .notNull()
-    .references(() => reviews.id, { onDelete: "cascade" }),
-  body: text("body").notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
 
 // ===== FOLLOWS =====
 
@@ -272,8 +236,6 @@ export const lists = pgTable("lists", {
   description: text("description"),
   isRanked: boolean("is_ranked").notNull().default(false),
   isPublic: boolean("is_public").notNull().default(true),
-  type: varchar("type", { length: 50 }),
-  coverUrl: text("cover_url"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
@@ -294,29 +256,7 @@ export const listItems = pgTable(
     note: text("note"),
   },
   (table) => [
+    uniqueIndex("list_items_list_media_idx").on(table.listId, table.mediaItemId),
     index("list_items_list_position_idx").on(table.listId, table.position),
-  ]
-);
-
-// ===== ACTIVITY EVENTS =====
-
-export const activityEvents = pgTable(
-  "activity_events",
-  {
-    id: uuid("id").defaultRandom().primaryKey(),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id, { onDelete: "cascade" }),
-    eventType: varchar("event_type", { length: 50 }).notNull(),
-    entityId: uuid("entity_id"),
-    entityType: varchar("entity_type", { length: 50 }),
-    metadata: jsonb("metadata").$type<Record<string, unknown>>(),
-    createdAt: timestamp("created_at").notNull().defaultNow(),
-  },
-  (table) => [
-    index("activity_events_user_created_idx").on(
-      table.userId,
-      table.createdAt
-    ),
   ]
 );

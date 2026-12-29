@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export async function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Public paths that don't require auth
-  const publicPaths = ["/login", "/register", "/api/auth"];
+  const publicPaths = ["/login", "/register", "/privacy", "/api/auth"];
   const isPublic = publicPaths.some((path) => pathname.startsWith(path));
   if (isPublic || pathname === "/") {
     return NextResponse.next();

@@ -1,24 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SEARCHABLE_TYPES } from "@/config/constants";
 import { searchMedia } from "@/lib/providers";
-import type { MediaType } from "@/config/constants";
+import { getViewer } from "@/lib/session";
 
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url);
-  const query = searchParams.get("q");
-  const type = searchParams.get("type") as MediaType | null;
+  // The proxy only checks that a cookie exists. This spends the server's API key.
+  if (!(await getViewer())) return NextResponse.json({ error: "Sign in first.", results: [] }, { status: 401 });
 
-  if (!query || query.trim().length === 0) {
-    return NextResponse.json({ results: [] });
-  }
+  const query = request.nextUrl.searchParams.get("q")?.trim().slice(0, 200);
+  const type = SEARCHABLE_TYPES.find((known) => known === request.nextUrl.searchParams.get("type"));
+  if (!query) return NextResponse.json({ results: [] });
 
   try {
-    const results = await searchMedia(query.trim(), type || undefined);
-    return NextResponse.json({ results });
+    return NextResponse.json({ results: await searchMedia(query, type) });
   } catch (error) {
-    console.error("Search error:", error);
-    return NextResponse.json(
-      { error: "Search failed", results: [] },
-      { status: 500 }
-    );
+    console.error("Search failed:", error);
+    return NextResponse.json({ error: "Search failed", results: [] }, { status: 502 });
   }
 }

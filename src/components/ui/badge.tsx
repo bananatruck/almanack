@@ -1,4 +1,5 @@
 import { MEDIA_TYPE_LABELS, type MediaType } from "@/config/constants";
+import { typeColor } from "@/lib/links";
 
 interface BadgeProps {
   type: MediaType;
@@ -10,15 +11,12 @@ export default function Badge({ type, size = "sm", className = "" }: BadgeProps)
   return (
     <span
       className={`
-        inline-flex items-center font-semibold uppercase tracking-wider
+        inline-flex items-center font-semibold text-white
         rounded-[var(--radius-sm)]
-        ${size === "sm" ? "px-1.5 py-0.5 text-[0.625rem]" : "px-2 py-1 text-xs"}
+        ${size === "sm" ? "px-1.5 py-0.5 text-xs" : "px-2 py-1 text-sm"}
         ${className}
       `}
-      style={{
-        backgroundColor: `color-mix(in srgb, var(--color-${type.replace("_", "-")}) 18%, transparent)`,
-        color: `var(--color-${type.replace("_", "-")})`,
-      }}
+      style={{ background: typeColor(type) }}
     >
       {MEDIA_TYPE_LABELS[type]}
     </span>

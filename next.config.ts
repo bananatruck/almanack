@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
   images: {
     remotePatterns: [
       {
@@ -16,8 +15,8 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "coverartarchive.org",
-        pathname: "/**",
+        hostname: "covers.openlibrary.org",
+        pathname: "/b/**",
       },
     ],
   },

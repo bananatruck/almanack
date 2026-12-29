@@ -1,4 +1,8 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig } from "drizzle-kit";
+
+// The same .env.local the app reads.
+loadEnvConfig(process.cwd());
 
 export default defineConfig({
   schema: "./src/lib/db/schema.ts",

@@ -1,19 +1,14 @@
 import type { MediaDetails } from "@/lib/providers/types";
 import StarRating from "@/components/ui/star-rating";
 
-interface CommunityStats {
-  ratingCount: number;
-  avgRating: number | null;
-  reviewCount: number;
-}
-
 interface MediaInfoProps {
   media: MediaDetails;
-  communityStats?: CommunityStats;
+  stats: { average: number | null; count: number };
 }
 
-export default function MediaInfo({ media, communityStats }: MediaInfoProps) {
+export default function MediaInfo({ media, stats }: MediaInfoProps) {
   const metadata = media.metadata as Record<string, unknown>;
+  const authors = metadata?.authors as string[] | undefined;
   const director = metadata?.director as string | undefined;
   const directors = metadata?.directors as string[] | undefined;
   const cast = metadata?.cast as { name: string; character: string }[] | undefined;
@@ -79,6 +74,7 @@ export default function MediaInfo({ media, communityStats }: MediaInfoProps) {
         </h2>
 
         <div className="glass p-4 space-y-3">
+          {authors && authors.length > 0 && <MetadataRow label="Author" value={authors.join(", ")} />}
           {(director || (directors && directors.length > 0)) && (
             <MetadataRow
               label="Director"
@@ -111,28 +107,17 @@ export default function MediaInfo({ media, communityStats }: MediaInfoProps) {
           )}
         </div>
 
-        {/* Community stats */}
         <div className="glass p-4">
-          <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-3">
-            Community
-          </h3>
-          {communityStats && communityStats.ratingCount > 0 ? (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2">
-                <StarRating rating={communityStats.avgRating ?? 0} size="sm" showValue />
-                <span className="text-xs text-[var(--text-tertiary)]">
-                  ({communityStats.ratingCount} rating{communityStats.ratingCount !== 1 ? "s" : ""})
-                </span>
-              </div>
-              <div className="space-y-1.5 text-sm text-[var(--text-tertiary)]">
-                <p>{communityStats.reviewCount} review{communityStats.reviewCount !== 1 ? "s" : ""}</p>
-              </div>
-            </div>
+          <h3 className="text-sm font-semibold mb-2">Rated here</h3>
+          {stats.average ? (
+            <p className="flex flex-wrap items-center gap-2">
+              <StarRating rating={stats.average} showValue />
+              <span className="text-sm text-[var(--text-tertiary)]">
+                from {stats.count} {stats.count === 1 ? "person" : "people"}
+              </span>
+            </p>
           ) : (
-            <div className="space-y-2 text-sm text-[var(--text-tertiary)]">
-              <p>No ratings yet</p>
-              <p className="text-xs text-[var(--text-muted)]">Be the first to rate!</p>
-            </div>
+            <p className="text-sm text-[var(--text-tertiary)]">Nobody has rated this yet.</p>
           )}
         </div>
       </div>

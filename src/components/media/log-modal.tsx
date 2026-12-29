@@ -2,12 +2,11 @@
 
 import { useState, useTransition, useMemo } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import Modal from "@/components/ui/modal";
 import Button from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { logMedia, removeLog } from "@/lib/actions";
-import type { MediaType } from "@/config/constants";
+import type { LogStatus, MediaType } from "@/config/constants";
 
 interface LogModalProps {
   open: boolean;
@@ -17,7 +16,6 @@ interface LogModalProps {
     title: string;
     type: MediaType;
     posterUrl: string | null;
-    provider: string;
   };
   existingLog?: {
     id: string;
@@ -58,7 +56,7 @@ function getStatusOptions(type: MediaType) {
     { value: "completed", label: "Completed" },
     { value: "paused", label: "Paused" },
     { value: "dropped", label: "Dropped" },
-    { value: "rewatching", label: "Re-" + active.label.toLowerCase() },
+    { value: "rewatching", label: active.value === "reading" ? "Reading again" : "Watching again" },
   ];
 }
 
@@ -90,7 +88,6 @@ export default function LogModal({
   media,
   existingLog,
 }: LogModalProps) {
-  const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
 
@@ -109,26 +106,17 @@ export default function LogModal({
 
   function handleSave() {
     startTransition(async () => {
-      try {
-        await logMedia({
-          externalId: media.externalId,
-          type: media.type,
-          provider: media.provider,
-          status: status as "planning" | "watching" | "reading" | "playing" | "listening" | "completed" | "dropped" | "paused" | "rewatching",
+      const result = await logMedia(
+        { externalId: media.externalId, type: media.type },
+        {
+          status: status as LogStatus,
           startedAt: startedAt || null,
-          finishedAt: finishedAt || null,
+          finishedAt: (status === "completed" && finishedAt) || null,
           progress: progress ? parseInt(progress, 10) : null,
-        });
-        const statusLabel = statusOptions.find((o) => o.value === status)?.label ?? status;
-        toast(`Logged ${media.title} as "${statusLabel}"`, "success");
-        router.refresh();
-        onClose();
-      } catch (error) {
-        toast(
-          error instanceof Error ? error.message : "Failed to save log",
-          "error"
-        );
-      }
+        },
+      );
+      toast(result.ok ? `Saved ${media.title}` : result.error, result.ok ? "success" : "error");
+      if (result.ok) onClose();
     });
   }
 
@@ -136,20 +124,9 @@ export default function LogModal({
     if (!existingLog) return;
 
     startTransition(async () => {
-      try {
-        await removeLog(
-          existingLog.id,
-          `/media/${media.type}/${media.externalId}`
-        );
-        toast("Log removed", "info");
-        router.refresh();
-        onClose();
-      } catch (error) {
-        toast(
-          error instanceof Error ? error.message : "Failed to remove log",
-          "error"
-        );
-      }
+      const result = await removeLog(existingLog.id);
+      toast(result.ok ? "Log removed" : result.error, result.ok ? "info" : "error");
+      if (result.ok) onClose();
     });
   }
 

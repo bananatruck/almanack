@@ -11,8 +11,7 @@ import {
   Film,
   Tv,
   BookOpen,
-  Gamepad2,
-  Music,
+  BookMarked,
   Sparkles,
 } from "lucide-react";
 
@@ -30,12 +29,11 @@ const navItems = [
 ];
 
 const categoryItems = [
-  { href: "/search?type=movie", label: "Movies", icon: Film },
-  { href: "/search?type=tv_show", label: "TV Shows", icon: Tv },
+  { href: "/search?type=movie", label: "Films", icon: Film },
+  { href: "/search?type=tv_show", label: "Shows", icon: Tv },
   { href: "/search?type=anime", label: "Anime", icon: Sparkles },
   { href: "/search?type=manga", label: "Manga", icon: BookOpen },
-  { href: "/search?type=game", label: "Games", icon: Gamepad2 },
-  { href: "/search?type=music", label: "Music", icon: Music },
+  { href: "/search?type=book", label: "Books", icon: BookMarked },
 ];
 
 export default function Sidebar({ open, onClose, username }: SidebarProps) {
@@ -46,7 +44,7 @@ export default function Sidebar({ open, onClose, username }: SidebarProps) {
       {/* Mobile overlay */}
       {open && (
         <div
-          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-black/50 lg:hidden"
           onClick={onClose}
         />
       )}
@@ -78,7 +76,7 @@ export default function Sidebar({ open, onClose, username }: SidebarProps) {
                   text-sm font-medium transition-all duration-150
                   ${
                     isActive
-                      ? "bg-[var(--accent-primary-muted)] text-[var(--accent-primary)]"
+                      ? "bg-[var(--accent-primary-muted)] text-[var(--accent-primary)] font-bold"
                       : "text-[var(--text-secondary)] hover:bg-[var(--surface-glass)] hover:text-[var(--text-primary)]"
                   }
                 `}
@@ -98,7 +96,7 @@ export default function Sidebar({ open, onClose, username }: SidebarProps) {
               text-sm font-medium transition-all duration-150
               ${
                 pathname.startsWith("/profile")
-                  ? "bg-[var(--accent-primary-muted)] text-[var(--accent-primary)]"
+                  ? "bg-[var(--accent-primary-muted)] text-[var(--accent-primary)] font-bold"
                   : "text-[var(--text-secondary)] hover:bg-[var(--surface-glass)] hover:text-[var(--text-primary)]"
               }
             `}
@@ -113,7 +111,7 @@ export default function Sidebar({ open, onClose, username }: SidebarProps) {
 
         {/* Categories */}
         <div className="px-3">
-          <p className="px-3 mb-2 text-xs font-semibold uppercase tracking-widest text-[var(--text-muted)]">
+          <p className="px-3 mb-2 text-sm font-semibold text-[var(--text-muted)]">
             Browse
           </p>
           <nav className="flex flex-col gap-0.5">

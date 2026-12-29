@@ -10,6 +10,9 @@ export const MEDIA_TYPES = {
   MUSIC: "music",
 } as const;
 
+/** Types with a source behind them. The others are kept in the enum for later. */
+export const SEARCHABLE_TYPES = ["movie", "tv_show", "anime", "manga", "book"] as const satisfies readonly MediaType[];
+
 export type MediaType = (typeof MEDIA_TYPES)[keyof typeof MEDIA_TYPES];
 
 export const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
@@ -22,18 +25,6 @@ export const MEDIA_TYPE_LABELS: Record<MediaType, string> = {
   anime: "Anime",
   animation: "Animation",
   music: "Music",
-};
-
-export const MEDIA_TYPE_COLORS: Record<MediaType, string> = {
-  movie: "var(--color-movie)",
-  tv_show: "var(--color-tv-show)",
-  book: "var(--color-book)",
-  game: "var(--color-game)",
-  manga: "var(--color-manga)",
-  comic: "var(--color-comic)",
-  anime: "var(--color-anime)",
-  animation: "var(--color-animation)",
-  music: "var(--color-music)",
 };
 
 export const LOG_STATUSES = {
@@ -58,14 +49,6 @@ export const REVIEW_VISIBILITY = {
 
 export type ReviewVisibility =
   (typeof REVIEW_VISIBILITY)[keyof typeof REVIEW_VISIBILITY];
-
-export const APP_CONFIG = {
-  name: "Almanack",
-  description: "Your media identity, beautifully organized.",
-  url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-  maxRating: 5,
-  minRating: 1,
-} as const;
 
 export const TMDB_IMAGE_BASE = "https://image.tmdb.org/t/p";
 export const TMDB_POSTER_SIZES = {

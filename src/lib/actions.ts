@@ -1,306 +1,127 @@
 "use server";
 
-import { headers } from "next/headers";
-import { revalidatePath } from "next/cache";
-import { eq, and, sql } from "drizzle-orm";
+import { refresh } from "next/cache";
+import { z } from "zod";
+import { LOG_STATUSES, REVIEW_VISIBILITY, SEARCHABLE_TYPES, type LogStatus, type MediaType, type ReviewVisibility } from "@/config/constants";
 import { db } from "@/lib/db/client";
-import { auth } from "@/lib/auth";
-import * as schema from "@/lib/db/schema";
+import * as library from "@/lib/library";
 import { getMediaDetails } from "@/lib/providers";
-import type { MediaType } from "@/config/constants";
+import { requireViewer } from "@/lib/session";
 
-// ───────────────────────────────────────────────────────────
-// Helpers
-// ───────────────────────────────────────────────────────────
+/** Actions answer with an error to show, because Next hides thrown messages in production. */
+export type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
-async function getSessionUser() {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user) {
-    throw new Error("Unauthorized");
+async function attempt<T>(work: (userId: string) => Promise<T>): Promise<Result<T>> {
+  const viewer = await requireViewer();
+  try {
+    const data = await work(viewer.id);
+    refresh();
+    return { ok: true, data };
+  } catch (error) {
+    if (error instanceof library.NotAllowedError) return { ok: false, error: error.message };
+    if (error instanceof z.ZodError) return { ok: false, error: "Something in that form is not valid." };
+    console.error(error);
+    return { ok: false, error: "That did not save. Try again." };
   }
-  return session.user;
 }
 
-/**
- * Ensure a media item exists in our database.
- * If not found by external ID, fetch from the provider and create it.
- * Returns the internal media_items.id (UUID).
- */
-export async function ensureMediaItem(
-  externalId: string,
-  type: MediaType,
-  provider: string
-): Promise<string> {
-  // Look up by external ID in JSONB
-  const externalKey = `${provider}_id`;
-  const existing = await db
-    .select({ id: schema.mediaItems.id })
-    .from(schema.mediaItems)
-    .where(
-      sql`${schema.mediaItems.externalIds} ->> ${externalKey} = ${externalId}`
-    )
-    .limit(1);
+const mediaRef = z.object({
+  externalId: z.string().min(1).max(100),
+  type: z.enum(SEARCHABLE_TYPES),
+});
+export type MediaRef = { externalId: string; type: MediaType };
 
-  if (existing.length > 0) {
-    return existing[0].id;
-  }
-
-  // Fetch details from the provider
+/** Look the item up at its source rather than trusting a title sent by the browser. */
+async function itemFor(ref: MediaRef): Promise<string> {
+  const { externalId, type } = mediaRef.parse(ref);
   const details = await getMediaDetails(externalId, type);
-  if (!details) {
-    throw new Error(`Could not fetch media details for ${externalId}`);
-  }
-
-  const [inserted] = await db
-    .insert(schema.mediaItems)
-    .values({
-      title: details.title,
-      type,
-      releaseDate: details.releaseDate,
-      posterUrl: details.posterUrl,
-      backdropUrl: details.backdropUrl,
-      description: details.overview,
-      avgRating: null,
-      ratingCount: 0,
-      externalIds: { [externalKey]: externalId },
-      metadata: details.metadata,
-    })
-    .returning({ id: schema.mediaItems.id });
-
-  return inserted.id;
+  if (!details) throw new library.NotAllowedError("That item could not be found at its source.");
+  return library.saveItem(db, details);
 }
 
-// ───────────────────────────────────────────────────────────
-// Rate Media
-// ───────────────────────────────────────────────────────────
+const day = z.iso.date().nullable().transform((value) => (value ? new Date(value) : null));
+const uuid = z.uuid();
 
-interface RateMediaInput {
-  externalId: string;
-  type: MediaType;
-  provider: string;
-  score: number; // 1–5
-  isFavorite: boolean;
+export async function rateMedia(ref: MediaRef, score: number, isFavorite: boolean) {
+  return attempt(async (userId) => library.setRating(db, userId, await itemFor(ref), score, Boolean(isFavorite)));
 }
 
-export async function rateMedia(input: RateMediaInput) {
-  const user = await getSessionUser();
-  const { externalId, type, provider, score, isFavorite } = input;
-
-  if (score < 1 || score > 5) {
-    throw new Error("Score must be between 1 and 5");
-  }
-
-  const mediaItemId = await ensureMediaItem(externalId, type, provider);
-
-  // Upsert rating
-  await db
-    .insert(schema.ratings)
-    .values({
-      userId: user.id,
-      mediaItemId,
-      score,
-      isFavorite,
-    })
-    .onConflictDoUpdate({
-      target: [schema.ratings.userId, schema.ratings.mediaItemId],
-      set: {
-        score,
-        isFavorite,
-        updatedAt: new Date(),
-      },
-    });
-
-  // Recalculate avg rating
-  await recalculateRating(mediaItemId);
-
-  revalidatePath(`/media/${type}/${externalId}`);
-  return { success: true, mediaItemId };
+export async function toggleFavorite(ref: MediaRef) {
+  return attempt(async (userId) => library.toggleFavorite(db, userId, await itemFor(ref)));
 }
 
-// ───────────────────────────────────────────────────────────
-// Toggle Favorite
-// ───────────────────────────────────────────────────────────
-
-interface ToggleFavoriteInput {
-  externalId: string;
-  type: MediaType;
-  provider: string;
+export async function removeRating(ratingId: string) {
+  return attempt((userId) => library.removeRating(db, userId, uuid.parse(ratingId)));
 }
 
-export async function toggleFavorite(input: ToggleFavoriteInput) {
-  const user = await getSessionUser();
-  const { externalId, type, provider } = input;
-
-  const mediaItemId = await ensureMediaItem(externalId, type, provider);
-
-  // Check if rating exists
-  const existingRating = await db
-    .select()
-    .from(schema.ratings)
-    .where(
-      and(
-        eq(schema.ratings.userId, user.id),
-        eq(schema.ratings.mediaItemId, mediaItemId)
-      )
-    )
-    .limit(1);
-
-  if (existingRating.length > 0) {
-    // Toggle isFavorite
-    const newFavorite = !existingRating[0].isFavorite;
-    await db
-      .update(schema.ratings)
-      .set({ isFavorite: newFavorite, updatedAt: new Date() })
-      .where(eq(schema.ratings.id, existingRating[0].id));
-
-    revalidatePath(`/media/${type}/${externalId}`);
-    return { success: true, isFavorite: newFavorite };
-  }
-
-  // No rating yet — create a "favorite-only" entry with minimum score
-  await db.insert(schema.ratings).values({
-    userId: user.id,
-    mediaItemId,
-    score: 0,
-    isFavorite: true,
+export async function logMedia(
+  ref: MediaRef,
+  input: { status: LogStatus; startedAt: string | null; finishedAt: string | null; progress: number | null },
+) {
+  return attempt(async (userId) => {
+    const log = z
+      .object({
+        status: z.enum(Object.values(LOG_STATUSES) as [LogStatus, ...LogStatus[]]),
+        startedAt: day,
+        finishedAt: day,
+        progress: z.number().int().min(0).max(1_000_000).nullable(),
+      })
+      .parse(input);
+    return library.setLog(db, userId, await itemFor(ref), log);
   });
-
-  revalidatePath(`/media/${type}/${externalId}`);
-  return { success: true, isFavorite: true };
 }
 
-// ───────────────────────────────────────────────────────────
-// Log Media
-// ───────────────────────────────────────────────────────────
-
-interface LogMediaInput {
-  externalId: string;
-  type: MediaType;
-  provider: string;
-  status: (typeof schema.logStatusEnum.enumValues)[number];
-  startedAt?: string | null;
-  finishedAt?: string | null;
-  progress?: number | null;
-  categoryMetadata?: Record<string, unknown> | null;
+export async function removeLog(logId: string) {
+  return attempt((userId) => library.removeLog(db, userId, uuid.parse(logId)));
 }
 
-export async function logMedia(input: LogMediaInput) {
-  const user = await getSessionUser();
-  const {
-    externalId,
-    type,
-    provider,
-    status,
-    startedAt,
-    finishedAt,
-    progress,
-    categoryMetadata,
-  } = input;
-
-  const mediaItemId = await ensureMediaItem(externalId, type, provider);
-
-  await db
-    .insert(schema.logs)
-    .values({
-      userId: user.id,
-      mediaItemId,
-      status,
-      startedAt: startedAt ? new Date(startedAt) : null,
-      finishedAt: finishedAt ? new Date(finishedAt) : null,
-      progress: progress ?? null,
-      categoryMetadata: categoryMetadata ?? null,
-    })
-    .onConflictDoUpdate({
-      target: [schema.logs.userId, schema.logs.mediaItemId],
-      set: {
-        status,
-        startedAt: startedAt ? new Date(startedAt) : null,
-        finishedAt: finishedAt ? new Date(finishedAt) : null,
-        progress: progress ?? null,
-        categoryMetadata: categoryMetadata ?? null,
-        updatedAt: new Date(),
-      },
-    });
-
-  revalidatePath(`/media/${type}/${externalId}`);
-  return { success: true };
+export async function saveReview(ref: MediaRef, input: library.ReviewInput) {
+  return attempt(async (userId) => {
+    const review = z
+      .object({
+        body: z.string(),
+        hasSpoilers: z.boolean(),
+        visibility: z.enum(Object.values(REVIEW_VISIBILITY) as [ReviewVisibility, ...ReviewVisibility[]]),
+      })
+      .parse(input);
+    return library.saveReview(db, userId, await itemFor(ref), review);
+  });
 }
 
-// ───────────────────────────────────────────────────────────
-// Remove Log
-// ───────────────────────────────────────────────────────────
-
-export async function removeLog(logId: string, mediaPath: string) {
-  const user = await getSessionUser();
-
-  // Verify ownership
-  const log = await db
-    .select()
-    .from(schema.logs)
-    .where(and(eq(schema.logs.id, logId), eq(schema.logs.userId, user.id)))
-    .limit(1);
-
-  if (log.length === 0) {
-    throw new Error("Log not found or unauthorized");
-  }
-
-  await db.delete(schema.logs).where(eq(schema.logs.id, logId));
-  revalidatePath(mediaPath);
-  return { success: true };
+export async function deleteReview(reviewId: string) {
+  return attempt((userId) => library.deleteReview(db, userId, uuid.parse(reviewId)));
 }
 
-// ───────────────────────────────────────────────────────────
-// Remove Rating
-// ───────────────────────────────────────────────────────────
-
-export async function removeRating(ratingId: string, mediaPath: string) {
-  const user = await getSessionUser();
-
-  // Verify ownership and get mediaItemId for recalc
-  const rating = await db
-    .select()
-    .from(schema.ratings)
-    .where(
-      and(eq(schema.ratings.id, ratingId), eq(schema.ratings.userId, user.id))
-    )
-    .limit(1);
-
-  if (rating.length === 0) {
-    throw new Error("Rating not found or unauthorized");
-  }
-
-  const mediaItemId = rating[0].mediaItemId;
-  await db.delete(schema.ratings).where(eq(schema.ratings.id, ratingId));
-  await recalculateRating(mediaItemId);
-
-  revalidatePath(mediaPath);
-  return { success: true };
+export async function createList(input: library.ListInput) {
+  return attempt((userId) => {
+    const list = z
+      .object({ title: z.string(), description: z.string().max(2000), isRanked: z.boolean(), isPublic: z.boolean() })
+      .parse(input);
+    return library.createList(db, userId, list);
+  });
 }
 
-// ───────────────────────────────────────────────────────────
-// Internal Helpers
-// ───────────────────────────────────────────────────────────
+export async function deleteList(listId: string) {
+  return attempt((userId) => library.deleteList(db, userId, uuid.parse(listId)));
+}
 
-async function recalculateRating(mediaItemId: string) {
-  const result = await db
-    .select({
-      avgRating: sql<number>`AVG(NULLIF(${schema.ratings.score}, 0))::real`,
-      ratingCount: sql<number>`COUNT(NULLIF(${schema.ratings.score}, 0))::int`,
-    })
-    .from(schema.ratings)
-    .where(eq(schema.ratings.mediaItemId, mediaItemId));
+export async function addToList(listId: string, ref: MediaRef) {
+  return attempt(async (userId) => library.addToList(db, userId, uuid.parse(listId), await itemFor(ref)));
+}
 
-  const { avgRating, ratingCount } = result[0] ?? {
-    avgRating: null,
-    ratingCount: 0,
-  };
+export async function removeFromList(listId: string, mediaItemId: string) {
+  return attempt((userId) => library.removeFromList(db, userId, uuid.parse(listId), uuid.parse(mediaItemId)));
+}
 
-  await db
-    .update(schema.mediaItems)
-    .set({
-      avgRating: avgRating ? Math.round(avgRating * 10) / 10 : null,
-      ratingCount: ratingCount ?? 0,
-      updatedAt: new Date(),
-    })
-    .where(eq(schema.mediaItems.id, mediaItemId));
+export async function setFollowing(userId: string, following: boolean) {
+  return attempt((viewerId) =>
+    following ? library.follow(db, viewerId, uuid.parse(userId)) : library.unfollow(db, viewerId, uuid.parse(userId)),
+  );
+}
+
+export async function updateProfile(input: { name: string; bio: string; isPublic: boolean }) {
+  return attempt((userId) => {
+    const profile = z.object({ name: z.string(), bio: z.string(), isPublic: z.boolean() }).parse(input);
+    return library.updateProfile(db, userId, profile);
+  });
 }

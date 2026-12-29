@@ -9,15 +9,7 @@ interface MediaGridProps {
 export default function MediaGrid({ items, className = "" }: MediaGridProps) {
   if (items.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <span className="text-5xl mb-4">🔍</span>
-        <p className="text-[var(--text-secondary)] text-lg font-medium">
-          No results found
-        </p>
-        <p className="text-[var(--text-tertiary)] text-sm mt-1">
-          Try a different search term
-        </p>
-      </div>
+      <p className="py-10">Nothing matched. Try fewer words, or another tab.</p>
     );
   }
 

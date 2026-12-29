@@ -37,7 +37,7 @@ interface OLAuthor {
 }
 
 function coverUrl(coverId: number | undefined, size: "S" | "M" | "L" = "M"): string | null {
-  if (!coverId) return null;
+  if (!coverId || coverId < 0) return null;
   return `${OL_COVERS_URL}/${coverId}-${size}.jpg`;
 }
 
@@ -104,6 +104,8 @@ export const openLibraryProvider: IMediaProvider = {
       const work = await olFetch<OLWorkDetails>(
         `https://openlibrary.org/works/${externalId}.json`
       );
+
+      if (!work.title) return null; // a merged record, which only points elsewhere
 
       // Fetch author names
       let authorNames: string[] = [];

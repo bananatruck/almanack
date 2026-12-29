@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import Modal from "@/components/ui/modal";
 import InteractiveStarRating from "@/components/ui/interactive-star-rating";
@@ -19,7 +18,6 @@ interface RatingModalProps {
     title: string;
     type: MediaType;
     posterUrl: string | null;
-    provider: string;
   };
   existingRating?: {
     id: string;
@@ -34,7 +32,6 @@ export default function RatingModal({
   media,
   existingRating,
 }: RatingModalProps) {
-  const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   const [score, setScore] = useState(existingRating?.score ?? 0);
@@ -49,23 +46,9 @@ export default function RatingModal({
     }
 
     startTransition(async () => {
-      try {
-        await rateMedia({
-          externalId: media.externalId,
-          type: media.type,
-          provider: media.provider,
-          score,
-          isFavorite,
-        });
-        toast(`Rated ${media.title} ${score} star${score !== 1 ? "s" : ""}`, "success");
-        router.refresh();
-        onClose();
-      } catch (error) {
-        toast(
-          error instanceof Error ? error.message : "Failed to save rating",
-          "error"
-        );
-      }
+      const result = await rateMedia({ externalId: media.externalId, type: media.type }, score, isFavorite);
+      toast(result.ok ? `Rated ${media.title} ${score} of 5` : result.error, result.ok ? "success" : "error");
+      if (result.ok) onClose();
     });
   }
 
@@ -73,22 +56,9 @@ export default function RatingModal({
     if (!existingRating) return;
 
     startTransition(async () => {
-      try {
-        await removeRating(
-          existingRating.id,
-          `/media/${media.type}/${media.externalId}`
-        );
-        toast("Rating removed", "info");
-        setScore(0);
-        setIsFavorite(false);
-        router.refresh();
-        onClose();
-      } catch (error) {
-        toast(
-          error instanceof Error ? error.message : "Failed to remove rating",
-          "error"
-        );
-      }
+      const result = await removeRating(existingRating.id);
+      toast(result.ok ? "Rating removed" : result.error, result.ok ? "info" : "error");
+      if (result.ok) onClose();
     });
   }
 

@@ -1,115 +1,65 @@
-import { getTrendingMedia } from "@/lib/providers";
-import MediaCarousel from "@/components/media/media-carousel";
-import { Search, BookmarkPlus, Star } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
+import MediaCarousel from "@/components/media/media-carousel";
+import Shelf from "@/components/media/shelf";
+import Empty from "@/components/ui/empty";
+import { db } from "@/lib/db/client";
+import { feedFor, shelfOf } from "@/lib/library";
+import { itemHref } from "@/lib/links";
+import { getTrendingMedia } from "@/lib/providers";
+import { requireViewer } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Home" };
+
+const UNDER_WAY = ["watching", "reading", "rewatching"];
 
 export default async function HomePage() {
-  // Fetch trending in parallel
-  const [trendingMovies, trendingTV, trendingAnime] = await Promise.allSettled([
-    getTrendingMedia("movie"),
-    getTrendingMedia("tv_show"),
-    getTrendingMedia("anime"),
+  const viewer = await requireViewer();
+  const [feed, shelf, ...trending] = await Promise.all([
+    feedFor(db, viewer.id),
+    shelfOf(db, viewer.id, viewer.id),
+    // A source that is down or has no key only loses its own row.
+    ...(["movie", "tv_show", "anime"] as const).map((type) => getTrendingMedia(type).catch(() => [])),
   ]);
+  const underWay = shelf.filter((entry) => entry.status && UNDER_WAY.includes(entry.status));
 
   return (
-    <div className="animate-fade-in">
-      {/* Welcome hero */}
-      <div className="mb-10">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[var(--text-primary)] mb-2">
-          Welcome to{" "}
-          <span className="text-gradient">Almanack</span>
-        </h1>
-        <p className="text-[var(--text-secondary)] text-base max-w-xl">
-          Track, rate, and review everything you watch, read, play, and listen to.
-          Build your media identity.
-        </p>
+    <div className="space-y-12">
+      <section>
+        <h1 className="text-3xl font-bold mb-4">{underWay.length ? "Still going" : `Hello, ${viewer.name}`}</h1>
+        {underWay.length ? (
+          <Shelf entries={underWay} />
+        ) : (
+          <Empty>
+            Nothing is under way. <Link href="/search" className="underline underline-offset-4">Search</Link> for
+            something you are watching or reading and log it.
+          </Empty>
+        )}
+      </section>
 
-        {/* Quick actions */}
-        <div className="flex flex-wrap gap-3 mt-6">
-          <Link
-            href="/search"
-            className="
-              inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-lg)]
-              bg-[var(--accent-primary)] text-[var(--accent-primary-text)]
-              font-semibold text-sm
-              hover:brightness-110 transition-all duration-150
-              shadow-sm
-            "
-          >
-            <Search size={16} />
-            Search Media
-          </Link>
-          <button
-            className="
-              inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-lg)]
-              bg-[var(--surface-glass)] text-[var(--text-primary)]
-              border border-[var(--border-primary)]
-              font-medium text-sm
-              hover:bg-[var(--surface-glass-hover)] transition-all duration-150
-            "
-          >
-            <BookmarkPlus size={16} />
-            Quick Log
-          </button>
-        </div>
-      </div>
+      <section>
+        <h2 className="text-xl font-bold mb-2">Lately</h2>
+        {feed.length ? (
+          <ul className="divide-y divide-[var(--border-secondary)]">
+            {feed.map((entry) => (
+              <li key={entry.key} className="py-3">
+                <Link href={`/profile/${entry.username}`} className="font-semibold">{entry.username}</Link> {entry.what}:{" "}
+                <Link href={itemHref(entry.item)} className="underline underline-offset-4">{entry.item.title}</Link>{" "}
+                <time dateTime={entry.at.toISOString()} className="text-sm text-[var(--text-tertiary)] whitespace-nowrap">
+                  {entry.at.toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                </time>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Empty>What you and the people you follow log, rate and review shows up here.</Empty>
+        )}
+      </section>
 
-      {/* Trending sections */}
-      {trendingMovies.status === "fulfilled" && trendingMovies.value.length > 0 && (
-        <MediaCarousel
-          title="🎬 Trending Movies"
-          items={trendingMovies.value}
-          viewAllHref="/search?type=movie"
-        />
-      )}
-
-      {trendingTV.status === "fulfilled" && trendingTV.value.length > 0 && (
-        <MediaCarousel
-          title="📺 Trending TV Shows"
-          items={trendingTV.value}
-          viewAllHref="/search?type=tv_show"
-        />
-      )}
-
-      {trendingAnime.status === "fulfilled" && trendingAnime.value.length > 0 && (
-        <MediaCarousel
-          title="✨ Trending Anime"
-          items={trendingAnime.value}
-          viewAllHref="/search?type=anime"
-        />
-      )}
-
-      {/* Placeholder sections for future phases */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-        <div className="glass p-6 rounded-[var(--radius-xl)]">
-          <div className="flex items-center gap-2 mb-3">
-            <Star size={18} className="text-[var(--accent-primary)]" />
-            <h3 className="text-base font-semibold text-[var(--text-primary)]">
-              Recent Activity
-            </h3>
-          </div>
-          <p className="text-sm text-[var(--text-tertiary)]">
-            Your ratings, reviews, and logs will appear here.
-          </p>
-          <p className="text-xs text-[var(--text-muted)] mt-3">
-            Start by searching and rating something you&apos;ve watched or read.
-          </p>
-        </div>
-
-        <div className="glass p-6 rounded-[var(--radius-xl)]">
-          <div className="flex items-center gap-2 mb-3">
-            <BookmarkPlus size={18} className="text-[var(--accent-secondary)]" />
-            <h3 className="text-base font-semibold text-[var(--text-primary)]">
-              Continue Watching
-            </h3>
-          </div>
-          <p className="text-sm text-[var(--text-tertiary)]">
-            Media you&apos;re currently watching, reading, or playing will appear here.
-          </p>
-          <p className="text-xs text-[var(--text-muted)] mt-3">
-            Log something with a &ldquo;Watching&rdquo; status to get started.
-          </p>
-        </div>
+      <div>
+        <MediaCarousel title="Popular films this week" items={trending[0]} viewAllHref="/search?type=movie" />
+        <MediaCarousel title="Popular shows this week" items={trending[1]} viewAllHref="/search?type=tv_show" />
+        <MediaCarousel title="Popular anime" items={trending[2]} viewAllHref="/search?type=anime" />
       </div>
     </div>
   );

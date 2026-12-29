@@ -1,74 +1,55 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
 
-/* ===== DESIGN TOKENS ===== */
+/* ===== DESIGN TOKENS =====
+ * A light table for looking at covers: pale, cool, quiet. The only strong
+ * colours are the five media types, which also colour the spines on a shelf. */
 :root {
-  /* — Base palette (Dark mode default) — */
-  --bg-primary: #0a0b0f;
-  --bg-secondary: #12141a;
-  --bg-tertiary: #1a1d26;
-  --bg-elevated: #1e2130;
-  --bg-hover: #252838;
+  --bg-primary: #edf1f1;
+  --bg-secondary: #e3e9e9;
+  --bg-tertiary: #dbe2e3;
+  --bg-elevated: #ffffff;
 
-  /* — Surface / Glass — */
-  --surface-glass: rgba(255, 255, 255, 0.04);
-  --surface-glass-hover: rgba(255, 255, 255, 0.07);
-  --surface-glass-border: rgba(255, 255, 255, 0.08);
-  --surface-glass-strong: rgba(255, 255, 255, 0.1);
+  --surface-glass: #ffffff;
+  --surface-glass-hover: #f5f8f8;
+  --surface-glass-border: #cfd8d9;
+  --surface-glass-strong: #ffffff;
 
-  /* — Text — */
-  --text-primary: #f0f0f4;
-  --text-secondary: #9ca3b4;
-  --text-tertiary: #636b7e;
-  --text-muted: #4a5164;
-  --text-inverse: #0a0b0f;
+  --text-primary: #13212a;
+  --text-secondary: #3a4a54;
+  --text-tertiary: #52626b;
+  --text-muted: #5b6a72;
 
-  /* — Accent (Warm Amber/Gold) — */
-  --accent-primary: #f5a623;
-  --accent-primary-hover: #f7b84a;
-  --accent-primary-muted: rgba(245, 166, 35, 0.15);
-  --accent-primary-text: #0a0b0f;
+  --accent-primary: #13212a;
+  --accent-primary-hover: #2b404c;
+  --accent-primary-muted: #ffffff;
+  --accent-primary-text: #ffffff;
 
-  /* — Secondary accent (Cool Blue) — */
-  --accent-secondary: #6366f1;
-  --accent-secondary-hover: #818cf8;
-  --accent-secondary-muted: rgba(99, 102, 241, 0.15);
+  --color-success: #1d6b40;
+  --color-error: #b3261e;
+  --color-error-muted: #fbe9e7;
+  --color-success-muted: #e2f2e8;
+  --color-info: #1f5f99;
+  --color-info-muted: #e3eef8;
 
-  /* — Status colors — */
-  --color-success: #22c55e;
-  --color-success-muted: rgba(34, 197, 94, 0.15);
-  --color-warning: #eab308;
-  --color-warning-muted: rgba(234, 179, 8, 0.15);
-  --color-error: #ef4444;
-  --color-error-muted: rgba(239, 68, 68, 0.15);
-  --color-info: #3b82f6;
-  --color-info-muted: rgba(59, 130, 246, 0.15);
+  --color-movie: #b93a2b;
+  --color-tv-show: #5f45a8;
+  --color-book: #24704a;
+  --color-manga: #a85208;
+  --color-anime: #b52f6b;
+  --color-game: #1f5f99;
+  --color-comic: #7a5b00;
+  --color-animation: #0b6b63;
+  --color-music: #7a3aa0;
 
-  /* — Media type colors — */
-  --color-movie: #ef4444;
-  --color-tv-show: #8b5cf6;
-  --color-book: #22c55e;
-  --color-game: #3b82f6;
-  --color-manga: #f97316;
-  --color-comic: #eab308;
-  --color-anime: #ec4899;
-  --color-animation: #14b8a6;
-  --color-music: #a855f7;
+  --star-filled: #c07f00;
+  --star-empty: #cfd8d9;
 
-  /* — Star rating — */
-  --star-filled: #f5a623;
-  --star-empty: #2a2d3a;
+  --border-primary: #b9c5c7;
+  --border-secondary: #cfd8d9;
 
-  /* — Borders — */
-  --border-primary: rgba(255, 255, 255, 0.08);
-  --border-secondary: rgba(255, 255, 255, 0.05);
-  --border-focus: var(--accent-primary);
-
-  /* — Shadows — */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
-  --shadow-glow: 0 0 20px rgba(245, 166, 35, 0.15);
+  --shadow-sm: none;
+  --shadow-md: 0 6px 16px rgb(19 33 42 / 14%);
+  --shadow-lg: 0 16px 48px rgb(19 33 42 / 24%);
 
   /* — Spacing scale — */
   --space-xs: 0.25rem;
@@ -99,19 +80,12 @@
 }
 
 /* ===== GLOBAL STYLES ===== */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
@@ -152,37 +126,15 @@ body {
   border-radius: var(--radius-sm);
 }
 
-/* ===== LINK STYLES ===== */
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-/* ===== TYPOGRAPHY UTILITIES ===== */
-.text-gradient {
-  background: linear-gradient(
-    135deg,
-    var(--accent-primary),
-    var(--accent-secondary)
-  );
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
 /* ===== GLASS CARD ===== */
 .glass {
   background: var(--surface-glass);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--surface-glass-border);
   border-radius: var(--radius-lg);
 }
 
 .glass-strong {
   background: var(--surface-glass-strong);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--surface-glass-border);
   border-radius: var(--radius-lg);
 }
@@ -207,16 +159,6 @@ a {
   to {
     opacity: 1;
     transform: translateX(0);
-  }
-}
-
-@keyframes pulse-glow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(245, 166, 35, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 16px 4px rgba(245, 166, 35, 0.15);
   }
 }
 
@@ -248,4 +190,65 @@ a {
   background-size: 200% 100%;
   animation: skeleton-shimmer 1.5s infinite ease-in-out;
   border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ===== SHELF =====
+ * One spine per entry. Colour is the type, height is the score. */
+.shelf {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  overflow-x: auto;
+  min-height: 252px;
+  padding: 12px 4px 0;
+  border-bottom: 10px solid var(--text-primary);
+}
+.spine {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 44px;
+  height: var(--tall);
+  padding: 12px 0;
+  writing-mode: vertical-rl;
+  color: #fff;
+  background: var(--type);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.1;
+}
+.spine:hover {
+  translate: 0 -6px;
+}
+.spine span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spine small {
+  flex: none;
+  font-size: 0.8125rem;
+  writing-mode: horizontal-tb;
+}
+
+/* ===== FORM FIELDS ===== */
+.field {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: inherit;
 }
