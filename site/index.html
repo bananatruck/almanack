@@ -1,93 +1,132 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Almanack is a living record of everything you watch, read, play, and love.">
-    <meta name="theme-color" content="#f4efe6">
-    <title>Almanack — Your media, remembered</title>
-    <link rel="stylesheet" href="styles.css">
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header">
-      <a class="brand" href="#top" aria-label="Almanack home">
-        <span class="brand-mark" aria-hidden="true">A</span>
-        <span>Almanack</span>
-      </a>
-      <nav aria-label="Primary navigation">
-        <a href="#why">Why Almanack</a>
-        <a href="#library">Your library</a>
-        <a href="#principles">Principles</a>
-      </nav>
-      <a class="header-link" href="https://github.com/bananatruck/almanack">GitHub <span aria-hidden="true">↗</span></a>
-    </header>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-hosted tracker for books, films, shows, anime and manga | Almanack</title>
+<meta name="description" content="Log, rate and review books, films, TV, anime and manga on one shelf, keep lists, and follow friends. Open source and run on your own server with Postgres.">
+<link rel="canonical" href="https://bananatruck.github.io/almanack/">
+<meta name="theme-color" content="#edf1f1">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bananatruck.github.io/almanack/">
+<meta property="og:title" content="Almanack: books, films, shows, anime and manga on one shelf">
+<meta property="og:description" content="An open source media log you run yourself.">
+<meta property="og:image" content="https://bananatruck.github.io/almanack/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A long shelf of coloured spines, each one a book, film, show, anime or manga.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Almanack",
+  "applicationCategory": "EntertainmentApplication",
+  "operatingSystem": "Any server with Node.js and PostgreSQL",
+  "description": "Self-hosted app for logging, rating and reviewing books, films, TV, anime and manga.",
+  "url": "https://bananatruck.github.io/almanack/",
+  "license": "https://github.com/bananatruck/almanack/blob/main/LICENSE",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Keshav Jindal", "url": "https://github.com/bananatruck" }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="name" href="./">Almanack</a>
+  <nav aria-label="Page"><a href="#run">Run it</a><a href="https://github.com/bananatruck/almanack">Source</a></nav>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="pitch">
+      <h1>Everything you have read and watched, on one shelf.</h1>
+      <div>
+        <p>Almanack logs books, films, shows, anime and manga together. Rate them, review them, put them in lists and see what your friends are up to. You run it on your own server.</p>
+        <p><a class="button" href="#run">Set it up</a></p>
+      </div>
+    </div>
+    <ul class="shelf" tabindex="0" aria-label="An example shelf">
+      <li class="book" style="--s:5"><span>Kindred</span> <small>5<i> of 5, book</i></small></li>
+      <li class="anime" style="--s:5"><span>Cowboy Bebop</span> <small>5<i> of 5, anime</i></small></li>
+      <li class="movie" style="--s:4"><span>Arrival</span> <small>4<i> of 5, film</i></small></li>
+      <li class="tv" style="--s:4"><span>Slow Horses</span> <small>4<i> of 5, show</i></small></li>
+      <li class="manga" style="--s:5"><span>Yotsuba&amp;!</span> <small>5<i> of 5, manga</i></small></li>
+      <li class="book" style="--s:4"><span>Piranesi</span> <small>4<i> of 5, book</i></small></li>
+      <li class="movie" style="--s:5"><span>Paddington 2</span> <small>5<i> of 5, film</i></small></li>
+      <li class="book" style="--s:4"><span>The Left Hand of Darkness</span> <small>4<i> of 5, book</i></small></li>
+      <li class="anime" style="--s:4"><span>Mushishi</span> <small>4<i> of 5, anime</i></small></li>
+      <li class="tv" style="--s:5"><span>The Wire</span> <small>5<i> of 5, show</i></small></li>
+      <li class="manga" style="--s:5"><span>Berserk</span> <small>5<i> of 5, manga</i></small></li>
+      <li class="movie" style="--s:3"><span>Stalker</span> <small>3<i> of 5, film</i></small></li>
+      <li class="book" style="--s:3"><span>Beloved</span> <small>3<i> of 5, book</i></small></li>
+      <li class="tv" style="--s:4"><span>Derry Girls</span> <small>4<i> of 5, show</i></small></li>
+      <li class="anime" style="--s:4"><span>Planetes</span> <small>4<i> of 5, anime</i></small></li>
+      <li class="book" style="--s:3"><span>Dune</span> <small>3<i> of 5, book</i></small></li>
+      <li class="movie" style="--s:5"><span>In the Mood for Love</span> <small>5<i> of 5, film</i></small></li>
+      <li class="manga" style="--s:4"><span>Witch Hat Atelier</span> <small>4<i> of 5, manga</i></small></li>
+      <li class="tv" style="--s:4"><span>Severance</span> <small>4<i> of 5, show</i></small></li>
+      <li class="book" style="--s:5"><span>Middlemarch</span> <small>5<i> of 5, book</i></small></li>
+      <li class="movie" style="--s:4"><span>Heat</span> <small>4<i> of 5, film</i></small></li>
+      <li class="anime" style="--s:4"><span>Haibane Renmei</span> <small>4<i> of 5, anime</i></small></li>
+      <li class="manga" style="--s:5"><span>Pluto</span> <small>5<i> of 5, manga</i></small></li>
+      <li class="book" style="--s:5"><span>The Dispossessed</span> <small>5<i> of 5, book</i></small></li>
+      <li class="tv" style="--s:5"><span>Andor</span> <small>5<i> of 5, show</i></small></li>
+      <li class="movie" style="--s:5"><span>Portrait of a Lady on Fire</span> <small>5<i> of 5, film</i></small></li>
+      <li class="book" style="--s:3"><span>Annihilation</span> <small>3<i> of 5, book</i></small></li>
+      <li class="manga" style="--s:4"><span>Vagabond</span> <small>4<i> of 5, manga</i></small></li>
+    </ul>
+    <p class="key"><span class="book">Books</span><span class="movie">Films</span><span class="tv">Shows</span><span class="anime">Anime</span><span class="manga">Manga</span><span class="note">Taller means rated higher. This one is made up.</span></p>
+  </section>
 
-    <main id="main">
-      <section class="hero" id="top">
-        <div class="hero-copy">
-          <p class="eyebrow">Your taste, across every format</p>
-          <h1>Everything you love.<br><em>One living record.</em></h1>
-          <p class="lede">Almanack brings movies, books, games, anime, music, and more into one thoughtful media identity—built from your ratings, reviews, logs, and lists.</p>
-          <div class="hero-actions">
-            <a class="button button-dark" href="https://github.com/bananatruck/almanack">Explore the project <span aria-hidden="true">↗</span></a>
-            <a class="button button-quiet" href="#library">See how it works <span aria-hidden="true">↓</span></a>
-          </div>
-          <ul class="category-list" aria-label="Supported media categories">
-            <li>Movies</li><li>TV</li><li>Books</li><li>Games</li><li>Manga</li><li>Comics</li><li>Anime</li><li>Animation</li><li>Music</li>
-          </ul>
-        </div>
+  <section class="wide">
+    <figure>
+      <img src="shots/profile.png" alt="A profile in the app: a shelf of eight coloured spines with scores, one review of Kindred and one list." width="1280" height="900" loading="lazy">
+      <figcaption>A profile in the running app, with test data.</figcaption>
+    </figure>
+    <div class="text">
+      <h2>What you can do with it</h2>
+      <dl>
+        <dt>Find it once</dt><dd>One search box covers TMDB for films and shows, AniList for anime and manga, and Open Library for books.</dd>
+        <dt>Log it</dt><dd>Plan it, start it, pause it, finish it or drop it, with dates and how far you got.</dd>
+        <dt>Say what you thought</dt><dd>One to five stars, and a review that can hide spoilers. Each review is for everyone, your followers or only you.</dd>
+        <dt>Make lists</dt><dd>Mix types in one list, number it if the order matters, and keep it private if you like.</dd>
+        <dt>Follow people</dt><dd>The home page shows what they logged. A private profile shows nothing to anyone.</dd>
+      </dl>
+    </div>
+  </section>
 
-        <div class="library-window" aria-label="Almanack profile preview">
-          <div class="window-bar"><span></span><span></span><span></span><small>almanack / today</small></div>
-          <div class="profile-row">
-            <div class="avatar">K</div>
-            <div><strong>Your media year</strong><small>128 entries · 34 reviews</small></div>
-            <div class="score">4.2<small>avg</small></div>
-          </div>
-          <div class="shelf">
-            <article class="media-card coral"><span>FILM</span><strong>After Yang</strong><small>★★★★★</small></article>
-            <article class="media-card plum"><span>BOOK</span><strong>Kindred</strong><small>★★★★½</small></article>
-            <article class="media-card sage"><span>GAME</span><strong>Outer Wilds</strong><small>★★★★★</small></article>
-          </div>
-          <div class="log-row"><span class="log-icon">✓</span><p><strong>Logged a favorite</strong><br><small>“Still thinking about the ending.”</small></p><time>Today</time></div>
-          <div class="taste-grid"><span style="--size:72%">Film</span><span style="--size:58%">Books</span><span style="--size:83%">Games</span></div>
-        </div>
-      </section>
-
-      <section class="statement" id="why">
-        <p class="eyebrow">More than a checklist</p>
-        <h2>A home for the opinions, memories, and stories behind what you consume.</h2>
-        <p>Quick ratings when you want simplicity. Rich logs when something deserves more. Thoughtful social features without turning your taste into noise.</p>
-      </section>
-
-      <section class="feature-grid" id="library" aria-label="Almanack features">
-        <article class="feature feature-wide">
-          <div class="feature-copy"><span>01</span><h3>One library, nine worlds</h3><p>Search and organize media across movies, television, books, games, manga, comics, anime, animation, and music.</p></div>
-          <div class="orbit" aria-hidden="true"><i>film</i><i>play</i><i>read</i><i>listen</i><b>A</b></div>
-        </article>
-        <article class="feature">
-          <div class="feature-copy"><span>02</span><h3>Log lightly. Remember deeply.</h3><p>Rate in seconds, then add progress, favorite moments, standout chapters, reviews, or private notes when you feel like it.</p></div>
-          <div class="rating-demo" aria-hidden="true"><strong>4.5</strong><span>★★★★★</span><small>finished · May 24</small></div>
-        </article>
-        <article class="feature feature-accent">
-          <div class="feature-copy"><span>03</span><h3>Lists are part of your identity.</h3><p>Build ranked lists, themed collections, and future plans worth sharing—not feeds designed to keep you scrolling.</p></div>
-          <ol class="mini-list"><li><b>01</b> Stories that changed me</li><li><b>02</b> Perfect rainy-day albums</li><li><b>03</b> Worlds worth revisiting</li></ol>
-        </article>
-      </section>
-
-      <section class="principles" id="principles">
-        <p class="eyebrow">Designed with restraint</p>
-        <div><h2>Simple by default.<br>Deeper by choice.</h2><p>Almanack is being built as a modern, self-hostable platform with a server-first Next.js architecture and provider adapters that normalize media data without exposing API keys in the browser.</p></div>
-      </section>
-
-      <section class="cta">
-        <p class="eyebrow">Open source · In active development</p>
-        <h2>Make a place for everything that moved you.</h2>
-        <a class="button button-light" href="https://github.com/bananatruck/almanack">View Almanack on GitHub <span aria-hidden="true">↗</span></a>
-      </section>
-    </main>
-
-    <footer><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">A</span><span>Almanack</span></a><p>A modern media identity platform.</p><a href="https://github.com/bananatruck/almanack">Source code ↗</a></footer>
-  </body>
+  <section class="run" id="run">
+    <div>
+      <h2>Run it</h2>
+      <p>There is no public server to sign up on. You need Node 22, pnpm and Docker, or a Postgres database of your own.</p>
+<pre tabindex="0"><code>git clone https://github.com/bananatruck/almanack
+cd almanack
+pnpm install
+docker compose up -d
+cp .env.example .env.local
+pnpm db:migrate
+pnpm build
+pnpm start</code></pre>
+      <p>Before the first start, put a long random value in <code>BETTER_AUTH_SECRET</code> in <code>.env.local</code>. The file says how to make one.</p>
+    </div>
+    <div>
+      <h2>Before you decide</h2>
+      <ul>
+        <li>Film and show search needs a free TMDB token. Books, anime and manga work without one.</li>
+        <li>Games, comics and music are not covered.</li>
+        <li>There is no import from Goodreads, Letterboxd or MyAnimeList. You can export your own data as JSON.</li>
+        <li>It sends no email, so a forgotten password cannot be reset from the app.</li>
+      </ul>
+      <p>Covers and descriptions belong to their sources. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><a href="privacy.html">Privacy</a><a href="https://github.com/bananatruck/almanack/issues">Report a problem</a><a href="https://github.com/bananatruck/almanack/blob/main/LICENSE">MIT licence</a><span>Made by <a href="https://github.com/bananatruck">Keshav Jindal</a></span></p>
+</footer>
+</body>
 </html>
